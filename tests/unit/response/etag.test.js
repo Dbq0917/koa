@@ -22,6 +22,41 @@ describe('res.etag=', () => {
     res.etag = 'asdf'
     assert.strictEqual(res.header.etag, '"asdf"')
   })
+
+  it('should remove the header when assigned null or undefined', () => {
+    const res = response()
+    res.etag = '"asdf"'
+    assert.strictEqual(res.has('ETag'), true)
+
+    res.etag = undefined
+    assert.strictEqual(res.has('ETag'), false)
+    assert.strictEqual(res.etag, undefined)
+
+    res.etag = '"asdf"'
+    res.etag = null
+    assert.strictEqual(res.has('ETag'), false)
+  })
+
+  it('should remove the header when assigned an empty string', () => {
+    const res = response()
+    res.etag = '"asdf"'
+    res.etag = ''
+    assert.strictEqual(res.has('ETag'), false)
+    assert.strictEqual(res.header.etag, undefined)
+  })
+
+  it('should not serialize nullish values into a quoted placeholder', () => {
+    const res = response()
+    res.etag = undefined
+    assert.notStrictEqual(res.header.etag, '"undefined"')
+    assert.strictEqual(res.header.etag, undefined)
+  })
+
+  it('should keep falsy but valid values', () => {
+    const res = response()
+    res.etag = 0
+    assert.strictEqual(res.header.etag, '"0"')
+  })
 })
 
 describe('res.etag', () => {
